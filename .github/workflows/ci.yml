@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 # A pull request only needs its latest commit checked. A run on main waits
 # for the one before it instead of cancelling it, so each one finishes and
@@ -20,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS runners are scarce, so macOS runs only when started by hand.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7.0.1
@@ -46,11 +48,11 @@ jobs:
       # Nix does not run on Windows. Neovim and the linters come from their
       # own releases, and the tests run on Neovim only: Vim's Windows builds
       # load Lua from a DLL that nothing here provides.
-      - uses: rhysd/action-setup-vim@v1.6.1
+      - uses: rhysd/action-setup-vim@v1.6.2
         if: runner.os == 'Windows'
         with:
           neovim: true
-      - uses: taiki-e/install-action@v2.87.29
+      - uses: taiki-e/install-action@v2.91.9
         if: runner.os == 'Windows'
         with:
           tool: just
@@ -63,7 +65,7 @@ jobs:
           tools="$RUNNER_TEMP/tools"
           fetch() {
             gh release download --repo "$1" --pattern "$2" --dir "$tools/$3"
-            unzip -q "$tools/$3"/*.zip -d "$tools/$3"
+            7z x -bso0 -o"$tools/$3" "$tools/$3"/*.zip
           }
           fetch JohnnyMorganz/StyLua 'stylua-windows-x86_64.zip' stylua
           fetch Kampfkarren/selene 'selene-[0-9]*-windows.zip' selene

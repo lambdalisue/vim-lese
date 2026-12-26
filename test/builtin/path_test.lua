@@ -33,6 +33,16 @@ t.describe("builtin._path.strip_trailing", function()
   end)
 end)
 
+t.describe("builtin._path.native", function()
+  t.it("turns every separator into the one of Windows", function()
+    t.eq(path.native("C:/a\\b/c", "\\"), "C:\\a\\b\\c")
+  end)
+
+  t.it("leaves a Unix path alone, whose names may hold a backslash", function()
+    t.eq(path.native("/a\\b/c", "/"), "/a\\b/c")
+  end)
+end)
+
 t.describe("builtin._path.relative", function()
   t.it("returns the part under the base", function()
     t.eq(path.relative("/a/b", "/a/b/c/d.txt", "/"), "c/d.txt")
@@ -63,5 +73,29 @@ t.describe("builtin._path.replace", function()
 
   t.it("returns the text unchanged when the part is absent", function()
     t.eq(path.replace("abc", "z", "y"), "abc")
+  end)
+end)
+
+t.describe("builtin._path.directory", function()
+  local function windows(fullname)
+    return {
+      fn = {
+        has = function(feature)
+          return feature == "win32" and 1 or 0
+        end,
+        expand = function(arg)
+          return arg
+        end,
+        fnamemodify = function()
+          return fullname
+        end,
+      },
+    }
+  end
+
+  t.it("returns one separator on Windows whichever the host returns", function()
+    t.eq(path.directory(windows("C:/a/b/"), "b"), "C:\\a\\b")
+    t.eq(path.directory(windows("C:\\a/b\\"), "b"), "C:\\a\\b")
+    t.eq(path.directory(windows("C:/"), "C:/"), "C:\\")
   end)
 end)

@@ -94,9 +94,8 @@ return function(opts)
   return define.curator({
     name = "builtin.curator.rg",
     curate = function(ctx, params)
-      local fn = ctx.host.fn
       local sep = path.separator(ctx.host)
-      local base = path.strip_trailing(fn.fnamemodify(fn.expand(params.args[1] or "."), ":p"))
+      local base = path.directory(ctx.host, params.args[1])
       local cmd = { "rg" }
       for _, arg in ipairs(args) do
         cmd[#cmd + 1] = arg

@@ -19,9 +19,8 @@ return function(opts)
   return define.curator({
     name = "builtin.curator.grep",
     curate = function(ctx, params)
-      local fn = ctx.host.fn
       local sep = path.separator(ctx.host)
-      local base = path.strip_trailing(fn.fnamemodify(fn.expand(params.args[1] or "."), ":p"))
+      local base = path.directory(ctx.host, params.args[1])
       local cmd = {
         "grep",
         "--color=never",
@@ -40,9 +39,7 @@ return function(opts)
           if not p then
             return
           end
-          if sep == "\\" then
-            p = p:gsub("/", "\\")
-          end
+          p = path.native(p, sep)
           local vpath = opts.relative_from_base and path.relative(base, p, sep) or p
           ctx:emit({
             id = p .. ":" .. line,

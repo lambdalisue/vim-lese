@@ -35,9 +35,7 @@ return function()
           if not p then
             return
           end
-          if sep == "\\" then
-            p = p:gsub("/", "\\")
-          end
+          p = path.native(p, sep)
           local abspath = path.join(cwd, p, sep)
           local position = abspath .. ":" .. line .. ":" .. column
           ctx:emit({

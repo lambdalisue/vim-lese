@@ -6,7 +6,7 @@ local builtin = require("lese.builtin")
 local sep = path.separator(host)
 
 local function tree()
-  local root = path.strip_trailing(host.fn.fnamemodify(host.fn.tempname(), ":p"))
+  local root = path.directory(host, host.fn.tempname())
   host.fn.mkdir(path.join(root, "sub", sep), "p")
   host.fn.writefile({ "Hello world", "bye" }, path.join(root, "a.txt", sep))
   host.fn.writefile({ "nothing", "say hello" }, path.join(root, "sub" .. sep .. "b.lua", sep))

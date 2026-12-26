@@ -1,5 +1,6 @@
 local t = require("lese.testing")
 local host = require("lese.host")
+local path = require("lese.builtin._path")
 local builtin = require("lese.builtin")
 
 -- Load the actions and the message helper before a test changes the current
@@ -21,7 +22,8 @@ end
 local function directory()
   local dir = host.fn.resolve(host.fn.fnamemodify(host.fn.tempname(), ":p"))
   host.fn.mkdir(dir, "p")
-  return host.fn.fnamemodify(dir, ":p:h")
+  -- getcwd() returns the separator of the OS while tempname() may not.
+  return path.native(host.fn.fnamemodify(dir, ":p:h"), path.separator(host))
 end
 
 t.describe("builtin.action.cd", function()

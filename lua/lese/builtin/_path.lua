@@ -54,6 +54,28 @@ local function split(path)
   return parts
 end
 
+---`path` with the separator of a Windows host. Such a host may return either
+---separator: Neovim 0.13 keeps "/" in file names and still returns "\" from
+---getcwd(). Elsewhere "\" is part of a name and the path is returned as is.
+---@param path string
+---@param sep string
+---@return string
+function M.native(path, sep)
+  if sep == "\\" then
+    return (path:gsub("/", "\\"))
+  end
+  return path
+end
+
+---The absolute path of the directory a user names, without a trailing separator.
+---@param host lese.Host
+---@param arg? string -- default: the current directory
+---@return string
+function M.directory(host, arg)
+  local fn = host.fn
+  return M.strip_trailing(M.native(fn.fnamemodify(fn.expand(arg or "."), ":p"), M.separator(host)))
+end
+
 ---`path` relative to `base`, both absolute. A relative `path` is returned as is.
 ---@param base string
 ---@param path string

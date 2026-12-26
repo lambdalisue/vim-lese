@@ -28,7 +28,7 @@ return function(opts)
     collect = function(ctx, params)
       local fn = ctx.host.fn
       local sep = path.separator(ctx.host)
-      local base = path.strip_trailing(fn.fnamemodify(fn.expand(params.args[1] or "."), ":p"))
+      local base = path.directory(ctx.host, params.args[1])
       local offset = #path.join(base, "", sep) + 1
       local id = 0
       -- Directories already walked, by resolved path, so a symbolic link back
